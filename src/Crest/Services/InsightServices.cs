@@ -302,21 +302,27 @@ namespace Crest.Services
     {
         static readonly HttpClient Http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
         static readonly Dictionary<string, (DateTime At, string Date, Dictionary<string, double> Rates)> Cache = new Dictionary<string, (DateTime, string, Dictionary<string, double>)>();
+        // Frankfurter first; the second URL serves the same ECB rates in the same JSON shape and is only tried when the first fails.
+        static readonly string[] Sources = { "https://api.frankfurter.app/latest?from=", "https://allratestoday.com/api/compat/frankfurter/latest?from=" };
 
         public static async Task<(string Date, Dictionary<string, double> Rates)?> GetAsync(string from)
         {
             if (Cache.TryGetValue(from, out var c) && DateTime.Now - c.At < TimeSpan.FromHours(6)) return (c.Date, c.Rates);
-            try
+            foreach (var source in Sources)
             {
-                var json = await Http.GetStringAsync("https://api.frankfurter.app/latest?from=" + Uri.EscapeDataString(from));
-                using var doc = JsonDocument.Parse(json);
-                var rates = new Dictionary<string, double> { [from] = 1 };
-                foreach (var p in doc.RootElement.GetProperty("rates").EnumerateObject()) rates[p.Name] = p.Value.GetDouble();
-                var date = doc.RootElement.TryGetProperty("date", out var d) ? d.GetString() ?? "" : "";
-                Cache[from] = (DateTime.Now, date, rates);
-                return (date, rates);
+                try
+                {
+                    var json = await Http.GetStringAsync(source + Uri.EscapeDataString(from));
+                    using var doc = JsonDocument.Parse(json);
+                    var rates = new Dictionary<string, double> { [from] = 1 };
+                    foreach (var p in doc.RootElement.GetProperty("rates").EnumerateObject()) rates[p.Name] = p.Value.GetDouble();
+                    var date = doc.RootElement.TryGetProperty("date", out var d) ? d.GetString() ?? "" : "";
+                    Cache[from] = (DateTime.Now, date, rates);
+                    return (date, rates);
+                }
+                catch (Exception ex) { Log.Error("rates", ex); }
             }
-            catch (Exception ex) { Log.Error("rates", ex); return null; }
+            return null;
         }
     }
 }
