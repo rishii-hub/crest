@@ -163,7 +163,7 @@ Live activities: <img src="docs/screenshots/split-pill.png" height="70"/> <img s
 Settings and data are stored in `%AppData%\Crest`. To uninstall, quit from the tray, delete the exe, and delete that folder.
 
 ## Privacy
-- Nothing leaves your PC except weather requests to Open-Meteo (after you set a location), currency rates from the ECB, song title and artist to LRCLIB if you turn lyrics on, and Assistant prompts, which go only to the AI endpoint you configure yourself.
+- Nothing leaves your PC except weather requests to Open-Meteo (after you set a location), currency rates from the ECB (through frankfurter.app, or allratestoday.com when Frankfurter does not answer), song title and artist to LRCLIB if you turn lyrics on, and Assistant prompts, which go only to the AI endpoint you configure yourself.
 - LAN Drop is off by default. When on, it listens on your local network only, every upload needs the 6-digit PIN, five wrong PINs lock that device out, and every file waits for you to press Accept.
 - The Live Activity pipe only accepts connections from your own Windows user.
 - Clipboard history stays local. Images are kept in memory only, unless you pin them.
